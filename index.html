@@ -3,714 +3,494 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Polyglycine Viewer</title>
+  <title>Polyglycine 3D Viewer</title>
   <style>
-    :root {
-      --bg: #f6f8fb;
-      --panel: #ffffff;
-      --text: #152033;
-      --muted: #5d687c;
-      --line: #6b7280;
-      --line-soft: #c9d2df;
-      --atom: #ffffff;
-      --atom-stroke: #9aa6b8;
-      --n: #6750a4;
-      --c: #2563eb;
-      --o: #0f766e;
-      --h: #64748b;
-      --accent: #2563eb;
-      --accent-soft: #edf4ff;
-      --good: #0f766e;
-      --radius: 18px;
-      --shadow: 0 12px 32px rgba(20, 31, 52, 0.10);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Yu Gothic UI",
-        Meiryo, system-ui, sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 18% 0%, rgba(37, 99, 235, 0.13), transparent 32%),
-        radial-gradient(circle at 92% 10%, rgba(15, 118, 110, 0.10), transparent 34%),
-        var(--bg);
-      line-height: 1.65;
+      padding: 0;
+      background: #ffffff;
+      color: #000000;
+      font-family: sans-serif;
     }
 
-    header,
-    main {
-      width: min(1160px, calc(100% - 32px));
+    .wrap {
+      max-width: 1100px;
       margin: 0 auto;
-    }
-
-    header {
-      padding: 34px 0 18px;
-    }
-
-    .hero {
-      padding: 26px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
+      padding: 16px;
     }
 
     h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.75rem, 4vw, 3.1rem);
-      line-height: 1.12;
-      letter-spacing: -0.04em;
-    }
-
-    .lead {
-      margin: 0;
-      color: var(--muted);
-      font-size: clamp(0.98rem, 2vw, 1.08rem);
-    }
-
-    main {
-      padding: 0 0 70px;
-    }
-
-    .grid {
-      display: grid;
-      gap: 18px;
-    }
-
-    @media (min-width: 940px) {
-      .grid.two {
-        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
-      }
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid rgba(148, 163, 184, 0.32);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 8px 24px rgba(20, 31, 52, 0.07);
-    }
-
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.14rem;
-      letter-spacing: -0.02em;
-    }
-
-    .viewer-card {
-      padding: 0;
-      overflow: hidden;
-    }
-
-    .viewer-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 15px 18px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
-      flex-wrap: wrap;
-    }
-
-    .viewer-title {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .viewer-title strong {
-      font-size: 1.02rem;
-    }
-
-    .viewer-title span {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .badge-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 30px;
-      border-radius: 999px;
-      padding: 4px 11px;
-      background: var(--accent-soft);
-      color: #1d4ed8;
-      font-weight: 800;
-      font-size: 0.88rem;
-      white-space: nowrap;
-    }
-
-    .viewer-wrap {
-      overflow-x: auto;
-      overflow-y: hidden;
-      background:
-        linear-gradient(90deg, rgba(255,255,255,0.94), rgba(255,255,255,0)) left / 26px 100% no-repeat,
-        linear-gradient(270deg, rgba(255,255,255,0.94), rgba(255,255,255,0)) right / 26px 100% no-repeat,
-        repeating-linear-gradient(0deg, #ffffff, #ffffff 35px, #f8fafc 36px);
-    }
-
-    svg {
-      display: block;
-      min-height: 390px;
-    }
-
-    .bond {
-      stroke: var(--line);
-      stroke-width: 3.2;
-      stroke-linecap: round;
-    }
-
-    .bond.thin {
-      stroke-width: 2.2;
-      stroke: #7b8495;
-    }
-
-    .atom-circle {
-      fill: var(--atom);
-      stroke: var(--atom-stroke);
-      stroke-width: 2;
-      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.08));
-    }
-
-    .atom-text {
-      font-size: 18px;
-      font-weight: 900;
-      text-anchor: middle;
-      dominant-baseline: central;
-      fill: var(--text);
-      pointer-events: none;
-    }
-
-    .small-label {
-      font-size: 13px;
-      font-weight: 800;
-      text-anchor: middle;
-      fill: var(--muted);
-      pointer-events: none;
-    }
-
-    .unit-box {
-      fill: rgba(37, 99, 235, 0.045);
-      stroke: rgba(37, 99, 235, 0.22);
-      stroke-width: 1.4;
-      rx: 16;
-    }
-
-    .unit-index {
-      font-size: 12px;
-      font-weight: 900;
-      fill: #1d4ed8;
-      text-anchor: middle;
-    }
-
-    .terminal-label {
-      font-size: 14px;
-      font-weight: 900;
-      fill: var(--good);
-      text-anchor: middle;
-    }
-
-    .formula {
-      margin: 0;
-      padding: 14px 15px;
-      border-radius: 14px;
-      background: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.34);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      font-size: clamp(0.9rem, 2vw, 1rem);
-      overflow-x: auto;
-      white-space: nowrap;
+      margin: 0 0 12px 0;
+      font-size: 24px;
+      font-weight: 700;
     }
 
     .controls {
-      display: grid;
-      gap: 15px;
-    }
-
-    .control {
-      display: grid;
-      gap: 7px;
-    }
-
-    .control-head {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
       flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
     }
 
     label {
-      font-weight: 800;
-      color: #263244;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-    }
-
-    .value-pill {
-      border-radius: 999px;
-      padding: 3px 10px;
-      background: var(--accent-soft);
-      color: #1d4ed8;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .button-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button {
-      border: 1px solid rgba(148, 163, 184, 0.72);
-      background: #fff;
-      color: #263244;
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-    }
-
-    button:hover {
-      transform: translateY(-1px);
-      border-color: rgba(37, 99, 235, 0.55);
-      background: #f8fbff;
-    }
-
-    .switch-row {
-      display: grid;
-      gap: 8px;
-    }
-
-    .check {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 11px;
-      border-radius: 14px;
-      border: 1px solid rgba(148, 163, 184, 0.34);
-      background: #fbfdff;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .check input {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--accent);
+      width: 220px;
     }
 
     .note {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 14px;
+      margin: 0 0 10px 0;
     }
 
-    .mini {
-      font-size: 0.86rem;
-      color: var(--muted);
-    }
-
-    .legend {
-      display: grid;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .legend-item {
-      display: grid;
-      grid-template-columns: 32px 1fr;
-      gap: 9px;
-      align-items: center;
-    }
-
-    .dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
+    .canvas-box {
+      border: 1px solid #000;
+      overflow: hidden;
+      touch-action: none;
       background: #fff;
-      border: 2px solid var(--atom-stroke);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 0.88rem;
     }
 
-    .dot.n { color: var(--n); }
-    .dot.c { color: var(--c); }
-    .dot.o { color: var(--o); }
-    .dot.h { color: var(--h); }
-
-    .explain {
-      display: grid;
-      gap: 10px;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 72vh;
+      min-height: 420px;
+      background: #fff;
+      cursor: grab;
     }
 
-    .explain p {
-      margin: 0;
+    canvas.dragging {
+      cursor: grabbing;
     }
 
-    .step-list {
-      display: grid;
-      gap: 10px;
-      padding: 0;
-      margin: 0;
-      list-style: none;
+    .info {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.6;
     }
 
-    .step-list li {
-      padding: 11px 12px;
-      border-radius: 14px;
-      background: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-    }
-
-    .nowrap {
+    .formula {
+      margin-top: 8px;
+      font-family: monospace;
       white-space: nowrap;
+      overflow-x: auto;
+      font-size: 14px;
     }
 
-    .footer {
-      margin-top: 18px;
-      color: var(--muted);
-      font-size: 0.9rem;
-      text-align: center;
+    .small {
+      font-size: 13px;
     }
 
-    .hidden-labels .small-label,
-    .hidden-labels .unit-index,
-    .hidden-labels .terminal-label {
-      display: none;
-    }
-
-    .compact .unit-box {
-      display: none;
-    }
-
-    .atom-N .atom-text { fill: var(--n); }
-    .atom-C .atom-text { fill: var(--c); }
-    .atom-O .atom-text { fill: var(--o); }
-    .atom-H .atom-text { fill: var(--h); }
-
-    @media (max-width: 560px) {
-      header,
-      main {
-        width: min(100% - 22px, 1160px);
+    @media (max-width: 640px) {
+      h1 {
+        font-size: 20px;
       }
 
-      .hero {
-        padding: 20px;
+      .controls {
+        flex-direction: column;
+        align-items: flex-start;
       }
 
-      .card {
-        padding: 15px;
-      }
-
-      .viewer-top {
-        padding: 13px 15px;
-      }
-
-      svg {
-        min-height: 350px;
+      input[type="range"] {
+        width: 180px;
       }
     }
   </style>
 </head>
 <body>
-  <header>
-    <section class="hero">
-      <h1>Glycine が連なった構造を眺める</h1>
-      <p class="lead">
-        glycine が多数つながった <strong>polyglycine</strong> を、横に長い構造式として表示します。
-        個数を変えると、同じ単位が何度も繰り返される様子が分かります。
-      </p>
-    </section>
-  </header>
+  <div class="wrap">
+    <h1>Polyglycine 3D Viewer</h1>
 
-  <main class="grid two">
-    <section class="card viewer-card">
-      <div class="viewer-top">
-        <div class="viewer-title">
-          <strong>Polyglycine chain</strong>
-          <span>横にスクロールできます。スマホでは指で左右に動かしてください。</span>
-        </div>
-        <div class="badge-row">
-          <span class="badge"><span id="badgeResidues">8</span> residues</span>
-          <span class="badge"><span id="badgeBonds">7</span> connections</span>
-        </div>
-      </div>
+    <div class="controls">
+      <label>
+        glycine の数
+        <input id="residueRange" type="range" min="2" max="30" value="10" />
+        <span id="residueValue">10</span>
+      </label>
 
-      <div class="viewer-wrap" id="viewerWrap">
-        <svg id="chainSvg" role="img" aria-label="polyglycine chain structural formula"></svg>
-      </div>
-    </section>
+      <label>
+        拡大率
+        <input id="zoomRange" type="range" min="60" max="180" value="100" />
+        <span id="zoomValue">100%</span>
+      </label>
 
-    <aside class="grid">
-      <section class="card">
-        <h2>表示を調整</h2>
-        <div class="controls">
-          <div class="control">
-            <div class="control-head">
-              <label for="residueRange">glycine の数</label>
-              <span class="value-pill"><span id="residueValue">8</span> 個</span>
-            </div>
-            <input id="residueRange" type="range" min="2" max="24" value="8" />
-            <div class="button-row">
-              <button type="button" data-residues="3">3個</button>
-              <button type="button" data-residues="8">8個</button>
-              <button type="button" data-residues="16">16個</button>
-              <button type="button" data-residues="24">24個</button>
-            </div>
-          </div>
+      <label>
+        <input id="labelToggle" type="checkbox" checked />
+        原子記号を表示
+      </label>
+    </div>
 
-          <div class="control">
-            <div class="control-head">
-              <label for="zoomRange">横幅</label>
-              <span class="value-pill"><span id="zoomValue">100</span>%</span>
-            </div>
-            <input id="zoomRange" type="range" min="75" max="145" value="100" />
-          </div>
+    <p class="note">操作: ドラッグで回転 / ホイールで拡大縮小 / スマホでは指で回転、2本指の間隔で拡大縮小</p>
 
-          <div class="switch-row">
-            <label class="check">
-              <input id="labelToggle" type="checkbox" checked />
-              <span>番号・端のラベルを表示</span>
-            </label>
-            <label class="check">
-              <input id="boxToggle" type="checkbox" checked />
-              <span>1個ごとの区切りを薄く表示</span>
-            </label>
-          </div>
-        </div>
-      </section>
+    <div class="canvas-box">
+      <canvas id="viewer"></canvas>
+    </div>
 
-      <section class="card">
-        <h2>凝縮した式</h2>
-        <p class="formula" id="formulaText">H₂N–CH₂–CO–(NH–CH₂–CO)₇–OH</p>
-        <p class="note">
-          左端が N 末端、右端が C 末端です。glycine の側鎖は H なので、中心部分は
-          <span class="nowrap">CH₂</span> になります。
-        </p>
-      </section>
-
-      <section class="card">
-        <h2>原子の見方</h2>
-        <div class="legend">
-          <div class="legend-item">
-            <span class="dot n">N</span>
-            <span>窒素。左端では <span class="nowrap">H₂N</span>、途中では <span class="nowrap">NH</span> として表示。</span>
-          </div>
-          <div class="legend-item">
-            <span class="dot c">C</span>
-            <span>炭素。glycine の中心は <span class="nowrap">CH₂</span>、右側は <span class="nowrap">C=O</span>。</span>
-          </div>
-          <div class="legend-item">
-            <span class="dot o">O</span>
-            <span>酸素。各 glycine に carbonyl oxygen、右端に <span class="nowrap">OH</span>。</span>
-          </div>
-        </div>
-      </section>
-    </aside>
-
-    <section class="card">
-      <h2>何を見ればいいか</h2>
-      <div class="explain">
-        <ul class="step-list">
-          <li>
-            <strong>1.</strong> glycine 1個分は、おおまかに
-            <span class="nowrap">NH–CH₂–CO</span> という並びで見ます。
-          </li>
-          <li>
-            <strong>2.</strong> その並びが右方向に何度も続くと、polyglycine の鎖になります。
-          </li>
-          <li>
-            <strong>3.</strong> glycine の側鎖は H だけなので、他のアミノ酸より構造がかなり単純です。
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>GitHub Pages に置くとき</h2>
-      <p class="note">
-        このファイル名を <strong>index.html</strong> のまま、GitHub のリポジトリ直下にアップロードしてください。
-        その後、Settings → Pages で公開元を選べば、そのまま公開できます。
-      </p>
-    </section>
-
-    <p class="footer">
-      Single-file HTML / No external libraries
-    </p>
-  </main>
+    <div class="info">
+      <div>左端: N 末端　/　右端: C 末端</div>
+      <div class="formula" id="formulaText"></div>
+      <div class="small">表示は理解しやすさを優先した 3D 風モデルです。色分けはせず、黒で統一しています。</div>
+    </div>
+  </div>
 
   <script>
-    const svg = document.getElementById("chainSvg");
+    const canvas = document.getElementById("viewer");
+    const ctx = canvas.getContext("2d");
+
     const residueRange = document.getElementById("residueRange");
     const residueValue = document.getElementById("residueValue");
     const zoomRange = document.getElementById("zoomRange");
     const zoomValue = document.getElementById("zoomValue");
     const labelToggle = document.getElementById("labelToggle");
-    const boxToggle = document.getElementById("boxToggle");
-    const badgeResidues = document.getElementById("badgeResidues");
-    const badgeBonds = document.getElementById("badgeBonds");
     const formulaText = document.getElementById("formulaText");
 
-    const SVG_NS = "http://www.w3.org/2000/svg";
+    let residues = Number(residueRange.value);
+    let zoom = Number(zoomRange.value) / 100;
+    let showLabels = labelToggle.checked;
 
-    function el(name, attrs = {}, text = "") {
-      const node = document.createElementNS(SVG_NS, name);
-      for (const [key, value] of Object.entries(attrs)) {
-        node.setAttribute(key, value);
-      }
-      if (text) node.textContent = text;
-      return node;
+    let rotX = -0.6;
+    let rotY = 0.8;
+    let scale = 1.0;
+
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    let pinchActive = false;
+    let pinchStartDist = 0;
+    let pinchStartScale = 1.0;
+
+    function distance(t1, t2) {
+      const dx = t1.clientX - t2.clientX;
+      const dy = t1.clientY - t2.clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    function setCanvasSize() {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.floor(rect.width * ratio);
+      canvas.height = Math.floor(rect.height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw();
     }
 
     function subscriptNumber(num) {
       return String(num).replace(/[0-9]/g, d => "₀₁₂₃₄₅₆₇₈₉"[Number(d)]);
     }
 
-    function addBond(parent, x1, y1, x2, y2, thin = false) {
-      parent.appendChild(el("line", {
-        x1, y1, x2, y2,
-        class: thin ? "bond thin" : "bond"
-      }));
+    function updateFormula() {
+      const n = residues;
+      if (n === 2) {
+        formulaText.textContent = "H₂N–CH₂–CO–NH–CH₂–COOH";
+      } else {
+        formulaText.textContent = `H₂N–CH₂–CO–(NH–CH₂–CO)${subscriptNumber(n - 1)}–OH`;
+      }
     }
 
-    function addDoubleBond(parent, x1, y1, x2, y2) {
-      const dx = x2 - x1;
-      const dy = y2 - y1;
+    function v(x, y, z) {
+      return { x, y, z };
+    }
+
+    function add(a, b) {
+      return v(a.x + b.x, a.y + b.y, a.z + b.z);
+    }
+
+    function sub(a, b) {
+      return v(a.x - b.x, a.y - b.y, a.z - b.z);
+    }
+
+    function mul(a, s) {
+      return v(a.x * s, a.y * s, a.z * s);
+    }
+
+    function norm(a) {
+      const m = Math.hypot(a.x, a.y, a.z) || 1;
+      return v(a.x / m, a.y / m, a.z / m);
+    }
+
+    function cross(a, b) {
+      return v(
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+      );
+    }
+
+    function rotateX(p, ang) {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      return v(p.x, p.y * c - p.z * s, p.y * s + p.z * c);
+    }
+
+    function rotateY(p, ang) {
+      const c = Math.cos(ang), s = Math.sin(ang);
+      return v(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
+    }
+
+    function project(p, width, height) {
+      let q = rotateY(rotateX(p, rotX), rotY);
+      const camera = 900;
+      const f = camera / (camera - q.z);
+      const cx = width / 2;
+      const cy = height / 2;
+      const base = 90 * zoom * scale;
+      return {
+        x: cx + q.x * base * f,
+        y: cy + q.y * base * f,
+        z: q.z,
+        depthScale: f
+      };
+    }
+
+    function makeModel(n) {
+      const atoms = [];
+      const bonds = [];
+
+      const riseY = 0.20;
+      const riseZ = 0.34;
+      const stepX = 3.05;
+
+      const offN =  v(0.00, 0.00, 0.00);
+      const offCA = v(1.08, 0.62, -0.42);
+      const offC =  v(2.03, -0.08, 0.58);
+      const offO =  v(2.33, -1.10, 1.18);
+
+      let prevC = null;
+
+      for (let i = 0; i < n; i++) {
+        const base = v(
+          (i - (n - 1) / 2) * stepX,
+          (i % 2 === 0 ? -0.35 : 0.35) + (i - (n - 1) / 2) * riseY * 0.18,
+          (i % 2 === 0 ? -0.48 : 0.48) + (i - (n - 1) / 2) * riseZ * 0.18
+        );
+
+        const N = add(base, offN);
+        const CA = add(base, offCA);
+        const C = add(base, offC);
+        const O = add(base, offO);
+
+        const nId = atoms.length;
+        atoms.push({ pos: N, label: i === 0 ? "H₂N" : "NH", short: "N", type: "N", r: 0.34 });
+        const caId = atoms.length;
+        atoms.push({ pos: CA, label: "CH₂", short: "C", type: "CA", r: 0.34 });
+        const cId = atoms.length;
+        atoms.push({ pos: C, label: "C", short: "C", type: "C", r: 0.32 });
+        const oId = atoms.length;
+        atoms.push({ pos: O, label: "O", short: "O", type: "O", r: 0.30 });
+
+        bonds.push({ a: nId, b: caId, order: 1 });
+        bonds.push({ a: caId, b: cId, order: 1 });
+        bonds.push({ a: cId, b: oId, order: 2 });
+
+        if (prevC !== null) {
+          bonds.push({ a: prevC, b: nId, order: 1 });
+        }
+
+        prevC = cId;
+      }
+
+      const lastC = atoms[prevC].pos;
+      const OH = add(lastC, v(1.02, 0.24, -0.18));
+      const ohId = atoms.length;
+      atoms.push({ pos: OH, label: "OH", short: "O", type: "OH", r: 0.30 });
+      bonds.push({ a: prevC, b: ohId, order: 1 });
+
+      return { atoms, bonds };
+    }
+
+    function drawBond2D(p1, p2, thickness, offset = 0) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
       const len = Math.hypot(dx, dy) || 1;
-      const ox = -dy / len * 4.5;
-      const oy = dx / len * 4.5;
-      addBond(parent, x1 + ox, y1 + oy, x2 + ox, y2 + oy, true);
-      addBond(parent, x1 - ox, y1 - oy, x2 - ox, y2 - oy, true);
-    }
+      const ox = -dy / len * offset;
+      const oy = dx / len * offset;
 
-    function addAtom(parent, x, y, label, atomClass, title) {
-      const g = el("g", { class: `atom atom-${atomClass}` });
-      if (title) g.appendChild(el("title", {}, title));
-      g.appendChild(el("circle", { cx: x, cy: y, r: 25, class: "atom-circle" }));
-      g.appendChild(el("text", { x, y, class: "atom-text" }, label));
-      parent.appendChild(g);
-    }
-
-    function addText(parent, x, y, text, className) {
-      parent.appendChild(el("text", { x, y, class: className }, text));
+      ctx.beginPath();
+      ctx.moveTo(p1.x + ox, p1.y + oy);
+      ctx.lineTo(p2.x + ox, p2.y + oy);
+      ctx.lineWidth = thickness;
+      ctx.strokeStyle = "#000";
+      ctx.stroke();
     }
 
     function draw() {
-      const n = Number(residueRange.value);
-      const zoom = Number(zoomRange.value) / 100;
-      const showLabels = labelToggle.checked;
-      const showBoxes = boxToggle.checked;
+      residues = Number(residueRange.value);
+      zoom = Number(zoomRange.value) / 100;
+      showLabels = labelToggle.checked;
 
-      residueValue.textContent = n;
-      zoomValue.textContent = Math.round(zoom * 100);
-      badgeResidues.textContent = n;
-      badgeBonds.textContent = n - 1;
+      residueValue.textContent = residues;
+      zoomValue.textContent = Math.round(zoom * 100) + "%";
+      updateFormula();
 
-      const repeatExponent = n - 1;
-      formulaText.textContent = repeatExponent === 1
-        ? "H₂N–CH₂–CO–NH–CH₂–CO–OH"
-        : `H₂N–CH₂–CO–(NH–CH₂–CO)${subscriptNumber(repeatExponent)}–OH`;
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
 
-      const step = 150 * zoom;
-      const left = 76;
-      const baseY = 185;
-      const topY = 95;
-      const bottomY = 272;
-      const atomR = 25;
-      const width = Math.max(760, left + (n - 1) * step + 270);
-      const height = 370;
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, width, height);
 
-      svg.setAttribute("width", width);
-      svg.setAttribute("height", height);
-      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const model = makeModel(residues);
+      const projAtoms = model.atoms.map(atom => ({
+        ...atom,
+        screen: project(atom.pos, width, height)
+      }));
 
-      svg.innerHTML = "";
-      svg.classList.toggle("hidden-labels", !showLabels);
-      svg.classList.toggle("compact", !showBoxes);
+      const drawItems = [];
 
-      const bg = el("g", { class: "background" });
-      const bonds = el("g", { class: "bonds" });
-      const atoms = el("g", { class: "atoms" });
-      const labels = el("g", { class: "labels" });
+      for (const bond of model.bonds) {
+        const a = projAtoms[bond.a];
+        const b = projAtoms[bond.b];
+        drawItems.push({
+          kind: "bond",
+          z: (a.screen.z + b.screen.z) / 2,
+          a, b, order: bond.order
+        });
+      }
 
-      svg.appendChild(bg);
-      svg.appendChild(bonds);
-      svg.appendChild(atoms);
-      svg.appendChild(labels);
+      for (const atom of projAtoms) {
+        drawItems.push({
+          kind: "atom",
+          z: atom.screen.z,
+          atom
+        });
+      }
 
-      for (let i = 0; i < n; i++) {
-        const xN = left + i * step;
-        const xA = xN + 52 * zoom;
-        const xC = xN + 105 * zoom;
-        const xNextN = left + (i + 1) * step;
+      drawItems.sort((u, v) => u.z - v.z);
 
-        bg.appendChild(el("rect", {
-          x: xN - 36,
-          y: 54,
-          width: Math.min(step - 10, 136 * zoom + 18),
-          height: 248,
-          class: "unit-box"
-        }));
-
-        addBond(bonds, xN + atomR, baseY, xA - atomR, baseY);
-        addBond(bonds, xA + atomR, baseY, xC - atomR, baseY);
-        addDoubleBond(bonds, xC, baseY - atomR + 2, xC, topY + atomR - 2);
-
-        if (i < n - 1) {
-          addBond(bonds, xC + atomR, baseY, xNextN - atomR, baseY);
+      for (const item of drawItems) {
+        if (item.kind === "bond") {
+          const { a, b, order } = item;
+          const thickness = Math.max(1.3, 2.0 * (a.screen.depthScale + b.screen.depthScale) / 2);
+          if (order === 2) {
+            drawBond2D(a.screen, b.screen, thickness * 0.9, 3);
+            drawBond2D(a.screen, b.screen, thickness * 0.9, -3);
+          } else {
+            drawBond2D(a.screen, b.screen, thickness, 0);
+          }
         } else {
-          const xOH = xC + 74 * zoom;
-          addBond(bonds, xC + atomR, baseY, xOH - atomR, baseY);
-          addAtom(atoms, xOH, baseY, "OH", "O", "C 末端の OH");
-          if (showLabels) addText(labels, xOH, bottomY + 24, "C 末端", "terminal-label");
-        }
+          const s = item.atom.screen;
+          const r = Math.max(7, 12 * s.depthScale * item.atom.r * 2.1);
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff";
+          ctx.fill();
+          ctx.lineWidth = 1.8;
+          ctx.strokeStyle = "#000";
+          ctx.stroke();
 
-        addAtom(atoms, xN, baseY, i === 0 ? "H₂N" : "NH", "N", i === 0 ? "N 末端" : "途中の NH");
-        addAtom(atoms, xA, baseY, "CH₂", "C", "glycine の中心炭素");
-        addAtom(atoms, xC, baseY, "C", "C", "carbonyl carbon");
-        addAtom(atoms, xC, topY, "O", "O", "carbonyl oxygen");
-
-        if (showLabels) {
-          addText(labels, xN, bottomY, `Gly ${i + 1}`, "unit-index");
-          addText(labels, xA, baseY + 47, "α carbon", "small-label");
-          if (i === 0) addText(labels, xN, bottomY + 24, "N 末端", "terminal-label");
+          if (showLabels) {
+            ctx.fillStyle = "#000";
+            ctx.font = `${Math.max(10, r * 0.9)}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(item.atom.label, s.x, s.y);
+          }
         }
       }
+
+      // terminal labels
+      const first = projAtoms[0].screen;
+      const last = projAtoms[projAtoms.length - 1].screen;
+
+      ctx.fillStyle = "#000";
+      ctx.font = "14px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("N 末端", first.x, first.y - 22);
+
+      ctx.textBaseline = "top";
+      ctx.fillText("C 末端", last.x, last.y + 18);
     }
+
+    canvas.addEventListener("mousedown", e => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      canvas.classList.add("dragging");
+    });
+
+    window.addEventListener("mouseup", () => {
+      dragging = false;
+      canvas.classList.remove("dragging");
+    });
+
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      rotY += dx * 0.01;
+      rotX += dy * 0.01;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      draw();
+    });
+
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.001);
+      scale *= factor;
+      scale = Math.max(0.45, Math.min(3.2, scale));
+      draw();
+    }, { passive: false });
+
+    canvas.addEventListener("touchstart", e => {
+      if (e.touches.length === 1) {
+        dragging = true;
+        pinchActive = false;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        dragging = false;
+        pinchActive = true;
+        pinchStartDist = distance(e.touches[0], e.touches[1]);
+        pinchStartScale = scale;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", e => {
+      e.preventDefault();
+      if (e.touches.length === 1 && dragging) {
+        const dx = e.touches[0].clientX - lastX;
+        const dy = e.touches[0].clientY - lastY;
+        rotY += dx * 0.01;
+        rotX += dy * 0.01;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        draw();
+      } else if (e.touches.length === 2) {
+        const d = distance(e.touches[0], e.touches[1]);
+        const ratio = d / (pinchStartDist || 1);
+        scale = pinchStartScale * ratio;
+        scale = Math.max(0.45, Math.min(3.2, scale));
+        draw();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", e => {
+      if (e.touches.length === 0) {
+        dragging = false;
+        pinchActive = false;
+      } else if (e.touches.length === 1) {
+        dragging = true;
+        pinchActive = false;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+      }
+    });
 
     residueRange.addEventListener("input", draw);
     zoomRange.addEventListener("input", draw);
     labelToggle.addEventListener("change", draw);
-    boxToggle.addEventListener("change", draw);
+    window.addEventListener("resize", setCanvasSize);
 
-    document.querySelectorAll("[data-residues]").forEach(button => {
-      button.addEventListener("click", () => {
-        residueRange.value = button.dataset.residues;
-        draw();
-      });
-    });
-
-    draw();
+    updateFormula();
+    setCanvasSize();
   </script>
 </body>
 </html>
